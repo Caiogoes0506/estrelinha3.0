@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 Mês — Caio & Yasmin</title>
+<meta name="claude:search" content="Presente de 1 mês de namoro com céu estrelado interativo. Mapa do céu de São Paulo, carta da estrela Miaplacidus, coordenadas celestes, atualização do Registro Estelar. Visual imersivo com nebulosas e parallax.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>✦</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Lato:wght@300;400;700&family=Dancing+Script:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* single dark theme — immersive night sky
+   display: Cormorant Garamond | body: Lato | hand: Dancing Script
+   palette: deep navy #07080e, copper #c4956a → gold #f0d4a8, nebula purples/blues */
+:root {
+  --bg: #07080e;
+  --copper: #c4956a;
+  --copper-light: #d4a574;
+  --gold: #e8c9a0;
+  --gold-bright: #f0d4a8;
+  --text: #e4e4ec;
+  --text-muted: #7e7e94;
+  --glass: rgba(12, 13, 24, 0.55);
+  --glass-border: rgba(196, 149, 106, 0.12);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lato', 'Helvetica Neue', sans-serif;
+  --font-hand: 'Dancing Script', cursive;
+  --font-mono: 'Space Mono', 'Fira Code', Consolas, monospace;
+  color-scheme: dark;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-weight:300;line-height:1.7;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── Background layers (fixed) ── */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.nebula{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.n1{width:600px;height:600px;top:-10%;left:-5%;background:radial-gradient(circle,rgba(40,55,140,0.14),transparent 70%)}
+.n2{width:500px;height:500px;bottom:5%;right:-8%;background:radial-gradient(circle,rgba(100,50,130,0.10),transparent 70%)}
+.n3{width:400px;height:400px;top:40%;left:30%;background:radial-gradient(circle,rgba(196,149,106,0.07),transparent 70%)}
+.n4{width:350px;height:350px;top:60%;right:20%;background:radial-gradient(circle,rgba(50,70,160,0.08),transparent 70%)}
+
+/* ── Scroll progress ── */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--copper),var(--gold-bright));z-index:200;transform-origin:left;width:100%;transform:scaleX(0);transition:none}
+
+/* ── Side navigation ── */
+.side-nav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:100;display:flex;flex-direction:column;gap:18px}
+.side-nav a{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(196,149,106,0.35);background:transparent;transition:all .4s cubic-bezier(.22,1,.36,1);cursor:pointer;text-decoration:none;position:relative}
+.side-nav a.active{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(240,212,168,0.4)}
+.side-nav a::after{content:attr(data-label);position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--copper-light);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.side-nav a:hover::after{opacity:1}
+@media(max-width:600px){.side-nav{right:10px;gap:14px}.side-nav a{width:8px;height:8px}.side-nav a::after{display:none}}
+
+/* ── Sections ── */
+main{position:relative;z-index:1}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px;scroll-snap-align:start;position:relative}
+
+/* ── Reveal animations ── */
+.rv{opacity:0;transform:translateY(32px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.rv.vis{opacity:1;transform:translateY(0)}
+.rv-d1{transition-delay:.12s}
+.rv-d2{transition-delay:.24s}
+.rv-d3{transition-delay:.36s}
+.rv-d4{transition-delay:.48s}
+.rv-d5{transition-delay:.6s}
+.rv-left{transform:translateX(-40px) translateY(0)}
+.rv-left.vis{transform:translateX(0) translateY(0)}
+.rv-right{transform:translateX(40px) translateY(0)}
+.rv-right.vis{transform:translateX(0) translateY(0)}
+.rv-scale{transform:scale(0.9);opacity:0}
+.rv-scale.vis{transform:scale(1);opacity:1}
+
+/* ── Glass card ── */
+.glass{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--glass-border);border-radius:16px}
+
+/* ── Common headings ── */
+.sec-label{font-family:var(--font-body);font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;color:var(--copper);margin-bottom:14px}
+.sec-title{font-family:var(--font-display);font-weight:300;font-size:clamp(2rem,5.5vw,3.4rem);color:var(--gold);text-align:center;text-wrap:balance;margin-bottom:10px}
+.sec-sub{font-size:.85rem;color:var(--text-muted);text-align:center;margin-bottom:48px}
+.divider{width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--copper),transparent);margin:0 auto 40px}
+
+/* ═══════ HERO ═══════ */
+.hero{text-align:center;min-height:100vh;padding-top:0}
+.hero-date{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text-muted);margin-bottom:28px;opacity:0;animation:fade-in 1.2s .3s forwards}
+.hero-num{font-family:var(--font-display);font-weight:300;font-size:clamp(5rem,16vw,10rem);line-height:1;color:var(--gold-bright);margin-bottom:8px;opacity:0;animation:scale-in 1.4s .6s cubic-bezier(.22,1,.36,1) forwards}
+.hero-label{font-family:var(--font-display);font-weight:300;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--copper-light);letter-spacing:.12em;margin-bottom:40px;opacity:0;animation:fade-in 1.2s 1s forwards}
+.hero-star-wrap{position:relative;width:80px;height:80px;margin:0 auto 56px;opacity:0;animation:fade-in 1s 1.4s forwards}
+.hero-ring{position:absolute;inset:0;border:1px solid rgba(196,149,106,0.2);border-radius:50%;animation:ring-spin 20s linear infinite}
+.hero-ring:nth-child(2){inset:8px;animation-direction:reverse;animation-duration:15s;border-color:rgba(196,149,106,0.12)}
+.hero-star-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.6rem;color:var(--gold-bright);animation:pulse-glow 3s ease-in-out infinite}
+.scroll-cue{color:var(--text-muted);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;opacity:0;animation:fade-in 1s 2s forwards}
+.scroll-cue span{display:block;width:1px;height:48px;margin:14px auto 0;background:linear-gradient(to bottom,rgba(196,149,106,0.3),transparent);animation:drift 2.5s ease-in-out infinite}
+
+@keyframes fade-in{to{opacity:1}}
+@keyframes scale-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes ring-spin{to{transform:rotate(360deg)}}
+@keyframes pulse-glow{0%,100%{opacity:.6;text-shadow:0 0 20px rgba(240,212,168,.3)}50%{opacity:1;text-shadow:0 0 50px rgba(240,212,168,.6)}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+/* ═══════ STAR MAP ═══════ */
+.skymap-wrap{position:relative;width:100%;max-width:540px;margin:0 auto 44px}
+.skymap-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 40px rgba(196,149,106,0.08))}
+.sky-ring{fill:none;stroke:rgba(196,149,106,0.08);stroke-width:.5}
+.sky-bg{fill:rgba(5,5,14,0.5);stroke:rgba(130,130,160,0.15);stroke-width:.5}
+.cline{stroke:rgba(140,140,170,0.18);stroke-width:.6;fill:none}
+.cline-car{stroke:rgba(196,149,106,0.45);stroke-width:1;fill:none;stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset 2s cubic-bezier(.22,1,.36,1)}
+.vis .cline-car{stroke-dashoffset:0}
+.sdot{fill:rgba(200,200,220,0.7)}
+.sbright{fill:rgba(240,240,255,0.9)}
+.s-mia{fill:var(--gold-bright)}
+.s-glow{fill:rgba(240,212,168,0.12);animation:sg 3.5s ease-in-out infinite}
+.s-glow2{fill:rgba(240,212,168,0.06);animation:sg2 4s ease-in-out infinite}
+@keyframes sg{0%,100%{r:16;opacity:.25}50%{r:22;opacity:.55}}
+@keyframes sg2{0%,100%{r:28;opacity:.1}50%{r:36;opacity:.25}}
+.cname{fill:rgba(120,120,145,0.6);font-family:var(--font-body);font-size:6.5px;letter-spacing:.18em;text-transform:uppercase}
+.cname-car{fill:var(--copper);font-family:var(--font-body);font-size:8px;letter-spacing:.22em;text-transform:uppercase;font-weight:400}
+.slabel{fill:var(--gold);font-family:var(--font-display);font-size:9px;font-style:italic}
+.mia-group{cursor:pointer}
+.mia-tooltip{opacity:0;transition:opacity .4s;pointer-events:none}
+.mia-group:hover .mia-tooltip,.mia-group:focus .mia-tooltip{opacity:1}
+.skymap-caption{font-family:var(--font-display);font-style:italic;font-size:clamp(1.05rem,2.8vw,1.35rem);color:var(--copper-light);text-align:center;max-width:460px;line-height:1.65}
+
+/* ═══════ STAR PHOTO ═══════ */
+.photo-frame{position:relative;width:100%;max-width:660px;border-radius:12px;overflow:hidden;margin-bottom:40px;box-shadow:0 8px 60px rgba(0,0,0,.5),0 0 80px rgba(140,170,255,.04)}
+.photo-frame img{width:100%;height:auto;display:block;border-radius:12px}
+.photo-frame::after{content:'';position:absolute;inset:0;border:1px solid rgba(196,149,106,0.12);border-radius:12px;pointer-events:none}
+.photo-hud{position:absolute;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.photo-hud-l,.photo-hud-r{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(196,149,106,0.55);font-family:var(--font-body)}
+.photo-hud-r{text-align:right}
+.photo-rec{display:inline-block;width:5px;height:5px;border-radius:50%;background:rgba(100,220,120,0.6);margin-right:6px;vertical-align:middle;animation:blink-d 2s ease-in-out infinite}
+@keyframes blink-d{0%,100%{opacity:1}50%{opacity:.3}}
+.photo-ov{position:absolute;bottom:0;left:0;right:0;padding:18px 22px;background:linear-gradient(to top,rgba(4,4,10,0.9),rgba(4,4,10,0.4),transparent);display:flex;justify-content:space-between;align-items:flex-end}
+.photo-ov-name{font-family:var(--font-display);font-size:1.1rem;color:var(--gold);letter-spacing:.05em}
+.photo-ov-cat{font-size:.65rem;color:var(--text-muted);letter-spacing:.1em;margin-top:2px}
+.photo-ov-right{text-align:right;font-size:.65rem;color:var(--text-muted);font-variant-numeric:tabular-nums;line-height:1.6}
+.photo-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;max-width:520px;width:100%;font-size:.8rem}
+@media(max-width:500px){.photo-meta{grid-template-columns:1fr}}
+.photo-mr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.photo-mr:last-child{border-bottom:none}
+.photo-ml{color:var(--text-muted)}
+.photo-mv{color:var(--text)}
+.photo-caption{font-family:var(--font-display);font-style:italic;font-size:clamp(1rem,2.5vw,1.2rem);color:var(--copper-light);text-align:center;max-width:460px;margin-top:40px;line-height:1.65}
+
+/* ── Monospace for technical data (NASA feel) ── */
+.coord-val,.reg-val,.photo-mv,.photo-hud-l,.photo-hud-r,.photo-ov-cat,.photo-ov-right,.bridge-dist,.reg-status,.reg-sig{font-family:var(--font-mono);font-size:.75rem}
+.sec-label{font-family:var(--font-mono)}
+.hero-date{font-family:var(--font-mono)}
+
+/* ═══════ CERTIFICATE ═══════ */
+.cert-frame{max-width:720px;width:100%;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 16px 80px rgba(0,0,0,.6),0 0 0 1px rgba(196,149,106,0.1),0 0 100px rgba(196,149,106,0.03)}
+.cert-img{width:100%;height:auto;display:block}
+.cert-frame::after{content:'';position:absolute;inset:0;border:1px solid rgba(196,149,106,0.08);border-radius:14px;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,0.3)}
+.cert-badge{text-align:center;margin-top:28px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--font-mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+.cert-badge::before,.cert-badge::after{content:'';width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--copper),transparent)}
+
+/* ═══════ LETTER ═══════ */
+.letter-card{padding:clamp(32px,6vw,56px);max-width:600px;width:100%;position:relative;overflow:hidden}
+.letter-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--copper),transparent)}
+.letter-glyph{text-align:center;font-size:1.4rem;color:var(--copper);margin-bottom:28px;letter-spacing:.5em}
+.letter-p{font-family:var(--font-hand);font-size:clamp(1rem,2.5vw,1.15rem);color:var(--text);line-height:2.1;margin-bottom:22px}
+.letter-p:last-of-type{margin-bottom:0}
+.letter-sign{font-family:var(--font-hand);font-size:1.4rem;color:var(--gold);text-align:right;margin-top:36px}
+.letter-sign-sub{font-family:var(--font-body);font-size:.65rem;color:var(--text-muted);letter-spacing:.15em;text-align:right;margin-top:6px}
+
+/* ═══════ COORDINATES ═══════ */
+.coords-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:20px;align-items:center;max-width:720px;width:100%}
+@media(max-width:640px){.coords-grid{grid-template-columns:1fr;gap:16px}}
+.coord-card{padding:32px 24px;text-align:center}
+.coord-icon{font-size:2rem;margin-bottom:18px;display:block;opacity:.8}
+.coord-name{font-family:var(--font-display);font-size:1.35rem;color:var(--gold);margin-bottom:4px}
+.coord-sub{font-size:.7rem;color:var(--text-muted);letter-spacing:.12em;margin-bottom:22px}
+.coord-row{display:flex;justify-content:space-between;font-size:.82rem;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.coord-row:last-child{border-bottom:none}
+.coord-lbl{color:var(--text-muted)}
+.coord-val{color:var(--text);font-variant-numeric:tabular-nums}
+.coords-bridge{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bridge-line{width:1px;height:50px;position:relative;overflow:hidden}
+.bridge-line::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent,var(--copper),transparent);animation:bridge-pulse 2.5s ease-in-out infinite}
+@keyframes bridge-pulse{0%,100%{opacity:.3}50%{opacity:.8}}
+.bridge-dist{font-family:var(--font-display);font-style:italic;font-size:.75rem;color:var(--copper-light);writing-mode:vertical-rl;letter-spacing:.12em}
+@media(max-width:640px){.coords-bridge{flex-direction:row}.bridge-line{width:50px;height:1px}.bridge-line::after{background:linear-gradient(to right,transparent,var(--copper),transparent)}.bridge-dist{writing-mode:horizontal-tb}}
+.coords-quote{font-family:var(--font-display);font-style:italic;font-size:clamp(1.05rem,2.5vw,1.25rem);color:var(--copper-light);text-align:center;max-width:480px;margin-top:52px;line-height:1.65}
+
+/* ═══════ REGISTRY ═══════ */
+.reg-card{padding:clamp(28px,5vw,48px);max-width:580px;width:100%;position:relative;overflow:hidden}
+.reg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--copper),transparent)}
+.reg-head{text-align:center;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid rgba(196,149,106,0.1)}
+.reg-tx{font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--copper);margin-bottom:8px}
+.reg-tit{font-family:var(--font-display);font-size:1.5rem;color:var(--gold);font-weight:400}
+.reg-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.025);font-size:.82rem}
+.reg-row:last-of-type{border-bottom:none}
+.reg-lbl{color:var(--text-muted)}
+.reg-val{color:var(--text);text-align:right}
+.reg-status{color:var(--gold-bright);font-weight:400}
+.reg-note{margin-top:28px;padding-top:24px;border-top:1px solid rgba(196,149,106,0.08)}
+.reg-note-lbl{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--copper);margin-bottom:14px}
+.reg-note-txt{font-family:var(--font-display);font-style:italic;font-size:1.05rem;color:var(--text);line-height:1.85}
+.reg-sig{margin-top:24px;text-align:right;font-size:.8rem;color:var(--text-muted)}
+
+/* ═══════ CLOSING ═══════ */
+.closing{text-align:center;min-height:80vh}
+.closing-star{position:relative;width:100px;height:100px;margin:0 auto 36px}
+.closing-star-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2.2rem;color:var(--gold-bright);animation:pulse-glow 3s ease-in-out infinite}
+.closing-rings{position:absolute;inset:0}
+.closing-rings circle{fill:none;stroke:rgba(196,149,106,0.15);animation:ring-spin 25s linear infinite}
+.closing-rings circle:nth-child(2){animation-direction:reverse;animation-duration:18s}
+.closing-msg{font-family:var(--font-display);font-size:clamp(1.25rem,3.2vw,1.7rem);color:var(--text);max-width:460px;line-height:1.85;margin-bottom:48px;font-weight:300}
+.closing-link{display:inline-block;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);text-decoration:none;padding:10px 24px;border:1px solid rgba(196,149,106,0.25);border-radius:100px;transition:all .4s}
+.closing-link:hover{background:rgba(196,149,106,0.08);border-color:var(--copper)}
+.closing-forever{font-family:var(--font-hand);font-size:clamp(1.8rem,5vw,2.6rem);color:var(--gold);margin-top:52px}
+
+/* ── Loader ── */
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity 1s ease}
+#loader.gone{opacity:0;pointer-events:none}
+.loader-orb{width:48px;height:48px;position:relative}
+.loader-orb span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.2rem;color:var(--gold-bright);animation:pulse-glow 1.5s ease-in-out infinite}
+.loader-orb::before{content:'';position:absolute;inset:0;border:1px solid rgba(196,149,106,0.25);border-radius:50%;animation:ring-spin 3s linear infinite}
+
+/* ── Reduced motion ── */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-orb"><span>✦</span></div></div>
+
+<!-- Background -->
+<canvas id="sky"></canvas>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+<div class="nebula n3"></div>
+<div class="nebula n4"></div>
+<div id="progress"></div>
+
+<!-- Side Nav -->
+<nav class="side-nav" id="sidenav">
+  <a href="#hero" data-label="Início" class="active"></a>
+  <a href="#skymap" data-label="Céu"></a>
+  <a href="#photo" data-label="Foto"></a>
+  <a href="#letter" data-label="Carta"></a>
+  <a href="#coords" data-label="Coordenadas"></a>
+  <a href="#registry" data-label="Registro"></a>
+  <a href="#cert" data-label="Certificado"></a>
+  <a href="#closing" data-label="Para Sempre"></a>
+</nav>
+
+<main>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <p class="hero-date">10 de novembro de 2026</p>
+  <h1 class="hero-num">1</h1>
+  <p class="hero-label">Mês</p>
+  <div class="hero-star-wrap">
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <span class="hero-star-icon">✦</span>
+  </div>
+  <p class="hero-date" style="animation-delay:1.6s;letter-spacing:.15em;font-family:var(--font-display);font-size:clamp(1rem,2.5vw,1.4rem);color:var(--copper-light)">Caio & Yasmin</p>
+  <div class="scroll-cue" style="margin-top:48px">Rolar<span></span></div>
+</section>
+
+<!-- ═══ STAR MAP ═══ -->
+<section id="skymap">
+  <p class="sec-label rv">Mapa Estelar</p>
+  <h2 class="sec-title rv rv-d1">O Céu da Nossa Noite</h2>
+  <p class="sec-sub rv rv-d2">São Paulo · 10 de novembro de 2026 · 21h</p>
+
+  <div class="skymap-wrap rv rv-d2 rv-scale">
+    <svg class="skymap-svg" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="250" cy="250" r="225" class="sky-bg"/>
+      <circle cx="250" cy="250" r="170" class="sky-ring"/>
+      <circle cx="250" cy="250" r="110" class="sky-ring"/>
+
+      <!-- Compass -->
+      <text x="250" y="28" text-anchor="middle" class="cname" style="font-size:7px;opacity:.4">N</text>
+      <text x="250" y="488" text-anchor="middle" class="cname" style="font-size:7px;opacity:.4">S</text>
+      <text x="20" y="254" text-anchor="middle" class="cname" style="font-size:7px;opacity:.4">L</text>
+      <text x="480" y="254" text-anchor="middle" class="cname" style="font-size:7px;opacity:.4">O</text>
+
+      <!-- Background stars -->
+      <circle cx="82" cy="118" r=".8" class="sdot"/><circle cx="148" cy="82" r=".6" class="sdot"/>
+      <circle cx="202" cy="62" r="1" class="sdot"/><circle cx="315" cy="76" r=".7" class="sdot"/>
+      <circle cx="385" cy="92" r=".5" class="sdot"/><circle cx="425" cy="138" r=".9" class="sdot"/>
+      <circle cx="445" cy="208" r=".6" class="sdot"/><circle cx="415" cy="308" r=".8" class="sdot"/>
+      <circle cx="372" cy="378" r=".5" class="sdot"/><circle cx="322" cy="418" r=".7" class="sdot"/>
+      <circle cx="212" cy="428" r=".6" class="sdot"/><circle cx="132" cy="398" r=".8" class="sdot"/>
+      <circle cx="92" cy="338" r=".5" class="sdot"/><circle cx="72" cy="248" r=".7" class="sdot"/>
+      <circle cx="102" cy="178" r=".6" class="sdot"/><circle cx="178" cy="138" r=".8" class="sdot"/>
+      <circle cx="262" cy="108" r=".5" class="sdot"/><circle cx="342" cy="138" r=".6" class="sdot"/>
+      <circle cx="445" cy="258" r=".7" class="sdot"/><circle cx="402" cy="348" r=".5" class="sdot"/>
+      <circle cx="282" cy="438" r=".6" class="sdot"/><circle cx="162" cy="418" r=".7" class="sdot"/>
+      <circle cx="62" cy="298" r=".5" class="sdot"/><circle cx="118" cy="148" r=".9" class="sdot"/>
+      <circle cx="352" cy="198" r=".6" class="sdot"/><circle cx="302" cy="168" r=".8" class="sdot"/>
+      <circle cx="192" cy="378" r=".5" class="sdot"/><circle cx="242" cy="172" r=".7" class="sdot"/>
+      <circle cx="152" cy="298" r=".6" class="sdot"/><circle cx="402" cy="168" r=".5" class="sdot"/>
+      <circle cx="332" cy="298" r=".7" class="sdot"/><circle cx="462" cy="278" r=".5" class="sdot"/>
+      <circle cx="197" cy="208" r=".8" class="sdot"/><circle cx="372" cy="258" r=".6" class="sdot"/>
+      <circle cx="112" cy="268" r=".5" class="sdot"/><circle cx="288" cy="348" r=".7" class="sdot"/>
+      <circle cx="438" cy="178" r=".4" class="sdot"/><circle cx="168" cy="202" r=".5" class="sdot"/>
+      <circle cx="358" cy="418" r=".4" class="sdot"/><circle cx="78" cy="188" r=".6" class="sdot"/>
+
+      <!-- Orion -->
+      <line x1="312" y1="128" x2="302" y2="148" class="cline"/>
+      <line x1="302" y1="148" x2="296" y2="156" class="cline"/>
+      <line x1="296" y1="156" x2="290" y2="173" class="cline"/>
+      <line x1="312" y1="128" x2="332" y2="143" class="cline"/>
+      <line x1="290" y1="173" x2="272" y2="183" class="cline"/>
+      <circle cx="312" cy="128" r="2.5" class="sbright"/>
+      <circle cx="290" cy="173" r="2.5" class="sbright"/>
+      <circle cx="302" cy="148" r="1.2" class="sdot"/>
+      <circle cx="299" cy="152" r="1.1" class="sdot"/>
+      <circle cx="296" cy="156" r="1.2" class="sdot"/>
+      <circle cx="332" cy="143" r="1.4" class="sdot"/>
+      <circle cx="272" cy="183" r="1.4" class="sdot"/>
+      <text x="312" y="118" text-anchor="middle" class="cname">Órion</text>
+
+      <!-- Canis Major -->
+      <line x1="372" y1="193" x2="357" y2="223" class="cline"/>
+      <line x1="357" y1="223" x2="382" y2="248" class="cline"/>
+      <circle cx="372" cy="193" r="3.2" class="sbright"/>
+      <circle cx="357" cy="223" r="1.2" class="sdot"/>
+      <circle cx="382" cy="248" r="1.1" class="sdot"/>
+      <text x="388" y="188" text-anchor="start" class="cname">Canis Major</text>
+
+      <!-- Crux -->
+      <line x1="157" y1="308" x2="157" y2="348" class="cline"/>
+      <line x1="142" y1="328" x2="172" y2="328" class="cline"/>
+      <circle cx="157" cy="308" r="2" class="sbright"/>
+      <circle cx="157" cy="348" r="2.2" class="sbright"/>
+      <circle cx="142" cy="328" r="1.8" class="sbright"/>
+      <circle cx="172" cy="328" r="1.5" class="sbright"/>
+      <text x="157" y="298" text-anchor="middle" class="cname">Crux</text>
+
+      <!-- Centaurus -->
+      <line x1="112" y1="348" x2="127" y2="363" class="cline"/>
+      <circle cx="112" cy="348" r="2.2" class="sbright"/>
+      <circle cx="127" cy="363" r="2" class="sbright"/>
+      <text x="102" y="383" text-anchor="middle" class="cname">Centaurus</text>
+
+      <!-- Vela -->
+      <line x1="212" y1="283" x2="232" y2="308" class="cline"/>
+      <line x1="232" y1="308" x2="217" y2="333" class="cline"/>
+      <circle cx="212" cy="283" r="1.5" class="sdot"/>
+      <circle cx="232" cy="308" r="1.3" class="sdot"/>
+      <circle cx="217" cy="333" r="1.2" class="sdot"/>
+      <text x="237" y="278" text-anchor="middle" class="cname">Vela</text>
+
+      <!-- Scorpius -->
+      <line x1="87" y1="208" x2="97" y2="228" class="cline"/>
+      <line x1="97" y1="228" x2="92" y2="248" class="cline"/>
+      <circle cx="87" cy="208" r="2.3" class="sbright"/>
+      <circle cx="97" cy="228" r="1" class="sdot"/>
+      <circle cx="92" cy="248" r="1" class="sdot"/>
+      <text x="77" y="198" text-anchor="middle" class="cname">Scorpius</text>
+
+      <!-- ★ CARINA ★ -->
+      <line x1="267" y1="308" x2="302" y2="338" class="cline-car"/>
+      <line x1="302" y1="338" x2="332" y2="368" class="cline-car"/>
+      <line x1="267" y1="308" x2="312" y2="298" class="cline-car"/>
+      <line x1="312" y1="298" x2="342" y2="323" class="cline-car"/>
+      <line x1="302" y1="338" x2="267" y2="368" class="cline-car"/>
+      <circle cx="267" cy="308" r="3" class="sbright"/>
+      <circle cx="267" cy="368" r="1.8" class="sdot"/>
+      <circle cx="342" cy="323" r="1.5" class="sdot"/>
+      <circle cx="332" cy="368" r="1.3" class="sdot"/>
+
+      <!-- Miaplacidus -->
+      <g class="mia-group" tabindex="0" role="button" aria-label="Miaplacidus — sua estrela">
+        <circle cx="302" cy="338" r="30" class="s-glow2"/>
+        <circle cx="302" cy="338" r="16" class="s-glow"/>
+        <circle cx="302" cy="338" r="4.5" class="s-mia"/>
+        <text x="318" y="330" class="slabel">Miaplacidus</text>
+        <g class="mia-tooltip">
+          <rect x="262" y="348" width="140" height="28" rx="6" fill="rgba(10,10,20,0.85)" stroke="rgba(196,149,106,0.3)" stroke-width=".5"/>
+          <text x="332" y="366" text-anchor="middle" fill="#e8c9a0" font-family="Lato,sans-serif" font-size="7" letter-spacing=".05em">HD 80007 · 113 anos-luz · Sua estrela ✦</text>
+        </g>
+      </g>
+
+      <text x="280" y="398" text-anchor="middle" class="cname-car">Carina</text>
+    </svg>
+  </div>
+
+  <p class="skymap-caption rv rv-d3">No meio de bilhões de estrelas, uma já tinha o seu nome.</p>
+</section>
+
+<!-- ═══ STAR PHOTO ═══ -->
+<section id="photo">
+  <p class="sec-label rv">Registro Fotográfico</p>
+  <h2 class="sec-title rv rv-d1">Sua Estrela, de Perto</h2>
+  <p class="sec-sub rv rv-d2">Imagem capturada por telescópio espacial</p>
+
+  <div class="photo-frame rv rv-d2 rv-scale">
+    <canvas id="star-cv" style="display:none"></canvas>
+    <img id="star-img" alt="Miaplacidus — HD 80007">
+    <div class="photo-hud">
+      <div class="photo-hud-l"><span class="photo-rec"></span>REC · LIVE FEED</div>
+      <div class="photo-hud-r">09h 13m 12s / −69° 43′ 02″<br>FIELD OF VIEW: 4.2 arcmin</div>
+    </div>
+    <div class="photo-ov">
+      <div>
+        <div class="photo-ov-name">Miaplacidus</div>
+        <div class="photo-ov-cat">HD 80007 · β Carinae · Carina</div>
+      </div>
+      <div class="photo-ov-right">113.2 ly<br>Mag 1.67 · A1 III</div>
+    </div>
+  </div>
+
+  <div class="photo-meta rv rv-d3">
+    <div class="photo-mr"><span class="photo-ml">Estrela</span><span class="photo-mv">Miaplacidus (β Carinae)</span></div>
+    <div class="photo-mr"><span class="photo-ml">Catálogo</span><span class="photo-mv">HD 80007</span></div>
+    <div class="photo-mr"><span class="photo-ml">Instrumento</span><span class="photo-mv">Telescópio Espacial</span></div>
+    <div class="photo-mr"><span class="photo-ml">Tipo Espectral</span><span class="photo-mv">A1 III (azul-branca)</span></div>
+    <div class="photo-mr"><span class="photo-ml">Data de Captura</span><span class="photo-mv">10 de novembro de 2026</span></div>
+    <div class="photo-mr"><span class="photo-ml">Titular do Registro</span><span class="photo-mv">Yasmin R. S. Mello</span></div>
+  </div>
+
+  <p class="photo-caption rv rv-d4">A primeira foto oficial da sua estrela.<br>113 anos-luz de distância — e agora pertence a você.</p>
+</section>
+
+<!-- ═══ LETTER ═══ -->
+<section id="letter">
+  <p class="sec-label rv">Transmissão Recebida</p>
+  <h2 class="sec-title rv rv-d1">Uma Carta de 113 Anos-Luz</h2>
+  <div class="divider rv rv-d2"></div>
+
+  <div class="letter-card glass rv rv-d2">
+    <div class="letter-glyph">✦ · · ✦ · · ✦</div>
+    <p class="letter-p rv rv-d1">Querida Yasmin,</p>
+    <p class="letter-p rv rv-d2">Faz 113 anos que minha luz viaja pelo universo pra chegar até você. São 113 anos cruzando o vazio do espaço, passando por nebulosas e poeira cósmica, só pra poder brilhar no seu céu.</p>
+    <p class="letter-p rv rv-d3">Mas posso te contar um segredo? Desde o dia 10 de novembro, eu brilho diferente.</p>
+    <p class="letter-p rv rv-d3">Eu vi tudo daqui de cima. Vi quando ele olhou pra você e o mundo parou por um segundo. Vi o sorriso que vocês tentaram esconder e não conseguiram. Vi o momento exato em que dois corações decidiram que não queriam mais bater sozinhos.</p>
+    <p class="letter-p rv rv-d4">Um mês. Pode parecer pouco pra quem conta o tempo em anos-luz. Mas eu aprendi uma coisa observando vocês: amor não se mede em distância nem em tempo. Se mede em brilho.</p>
+    <p class="letter-p rv rv-d4">E vocês dois? Brilham mais do que qualquer constelação que eu conheço.</p>
+    <p class="letter-p rv rv-d5">Vou continuar aqui, todas as noites, no céu de São Paulo. Sempre que você olhar pra cima e me encontrar, lembre: essa luz é sua. E por trás dessa luz, tem um universo inteiro torcendo por vocês.</p>
+    <div class="letter-sign rv rv-d5">Com carinho cósmico,<br>Miaplacidus</div>
+    <div class="letter-sign-sub rv rv-d5">β Carinae · HD 80007 · 113 anos-luz de distância — mas sempre perto</div>
+  </div>
+</section>
+
+<!-- ═══ COORDINATES ═══ -->
+<section id="coords">
+  <p class="sec-label rv">Navegação Celeste</p>
+  <h2 class="sec-title rv rv-d1">Dois Pontos no Universo</h2>
+  <div class="divider rv rv-d2"></div>
+
+  <div class="coords-grid">
+    <div class="coord-card glass rv rv-left rv-d2">
+      <span class="coord-icon">✦</span>
+      <div class="coord-name">Miaplacidus</div>
+      <div class="coord-sub">β Carinae · HD 80007</div>
+      <div class="coord-row"><span class="coord-lbl">Ascensão Reta</span><span class="coord-val">09h 13m 12s</span></div>
+      <div class="coord-row"><span class="coord-lbl">Declinação</span><span class="coord-val">−69° 43′ 02″</span></div>
+      <div class="coord-row"><span class="coord-lbl">Distância</span><span class="coord-val">113 anos-luz</span></div>
+      <div class="coord-row"><span class="coord-lbl">Constelação</span><span class="coord-val">Carina</span></div>
+      <div class="coord-row"><span class="coord-lbl">Magnitude</span><span class="coord-val">1.67</span></div>
+    </div>
+
+    <div class="coords-bridge rv rv-d3 rv-scale">
+      <div class="bridge-line"></div>
+      <span class="bridge-dist">113 anos-luz</span>
+      <div class="bridge-line"></div>
+    </div>
+
+    <div class="coord-card glass rv rv-right rv-d2">
+      <span class="coord-icon">⊕</span>
+      <div class="coord-name">São Paulo</div>
+      <div class="coord-sub">Brasil · Terra</div>
+      <div class="coord-row"><span class="coord-lbl">Latitude</span><span class="coord-val">23° 33′ 01″ S</span></div>
+      <div class="coord-row"><span class="coord-lbl">Longitude</span><span class="coord-val">46° 38′ 02″ O</span></div>
+      <div class="coord-row"><span class="coord-lbl">Altitude</span><span class="coord-val">760 m</span></div>
+      <div class="coord-row"><span class="coord-lbl">Planeta</span><span class="coord-val">Terra</span></div>
+      <div class="coord-row"><span class="coord-lbl">Significado</span><span class="coord-val">Onde tudo começou</span></div>
+    </div>
+  </div>
+
+  <p class="coords-quote rv rv-d4">113 anos-luz de distância.<br>Mas o amor não conhece distância.</p>
+</section>
+
+<!-- ═══ REGISTRY ═══ -->
+<section id="registry">
+  <p class="sec-label rv">Registro Estelar</p>
+  <h2 class="sec-title rv rv-d1">Atualização de Status</h2>
+  <div class="divider rv rv-d2"></div>
+
+  <div class="reg-card glass rv rv-d2 rv-scale">
+    <div class="reg-head">
+      <p class="reg-tx">Transmissão Estelar N° 002</p>
+      <p class="reg-tit">Registro ER-2026-80007</p>
+    </div>
+    <div class="reg-row"><span class="reg-lbl">Estrela</span><span class="reg-val">HD 80007 (Miaplacidus)</span></div>
+    <div class="reg-row"><span class="reg-lbl">Classificação</span><span class="reg-val">β Carinae · Tipo A1 III</span></div>
+    <div class="reg-row"><span class="reg-lbl">Titular</span><span class="reg-val">Yasmin Rossetto de Souza Mello</span></div>
+    <div class="reg-row"><span class="reg-lbl">Registrante</span><span class="reg-val">Caio Goes</span></div>
+    <div class="reg-row"><span class="reg-lbl">Data do Registro</span><span class="reg-val">30 de outubro de 2026</span></div>
+    <div class="reg-row"><span class="reg-lbl">Status</span><span class="reg-val reg-status">✦ ATIVO — 1 MÊS</span></div>
+    <div class="reg-note">
+      <p class="reg-note-lbl">Nota do Registrante</p>
+      <p class="reg-note-txt">"Faz um mês que essa estrela ganhou dona. E faz um mês que eu ganhei a pessoa mais incrível do universo. A Miaplacidus brilha a 113 anos-luz daqui, mas você ilumina tudo que tá do meu lado. Feliz 1 mês, meu amor. Esse é só o começo de uma história que nem as estrelas vão conseguir contar."</p>
+      <p class="reg-sig">— Caio Goes, Registrante · 10 de dezembro de 2026</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CERTIFICATE ═══ -->
+<section id="cert">
+  <p class="sec-label rv">Documento Oficial</p>
+  <h2 class="sec-title rv rv-d1">Certificado de Registro</h2>
+  <p class="sec-sub rv rv-d2">Registro Estelar N° ER-2026-80007 · Autenticado</p>
+
+  <div class="cert-frame rv rv-d2 rv-scale">
+    <img src="cert.png" alt="Certificado de Registro Estelar — Yasmin Rossetto de Souza Mello" class="cert-img">
+  </div>
+
+  <div class="cert-badge rv rv-d3">Documento verificado · Registro Estelar</div>
+</section>
+
+<!-- ═══ CLOSING ═══ -->
+<section class="closing" id="closing">
+  <div class="rv">
+    <div class="closing-star">
+      <svg class="closing-rings" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke-width=".5"/><circle cx="50" cy="50" r="35" stroke-width=".3"/></svg>
+      <span class="closing-star-icon">✦</span>
+    </div>
+  </div>
+  <p class="closing-msg rv rv-d1">Para a Yasmin que ilumina meus dias assim como a Miaplacidus ilumina o céu de São Paulo.</p>
+  <a href="https://caiogoes0506.github.io/estrelinha/" target="_blank" class="closing-link rv rv-d2">Ver Certificado Original</a>
+  <p class="closing-forever rv rv-d3">Para sempre ✦</p>
+</section>
+
+</main>
+
+<script>
+(function(){
+  /* ── Star canvas with parallax ── */
+  const C = document.getElementById('sky');
+  const X = C.getContext('2d');
+  let W, H, scrollY = 0;
+
+  function resize(){
+    W = C.width = window.innerWidth;
+    H = C.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+  const layers = [
+    { count: 160, minR: .3, maxR: .9, speed: .03, parallax: .02, color: [200, 200, 220] },
+    { count: 80, minR: .6, maxR: 1.4, speed: .05, parallax: .06, color: [220, 220, 240] },
+    { count: 30, minR: 1.2, maxR: 2.2, speed: .08, parallax: .12, color: [240, 235, 255] }
+  ];
+
+  const allStars = [];
+  for (const L of layers) {
+    for (let i = 0; i < L.count; i++) {
+      allStars.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * (L.maxR - L.minR) + L.minR,
+        phase: Math.random() * Math.PI * 2,
+        twinkle: Math.random() * L.speed + L.speed * .5,
+        base: Math.random() * .35 + .2,
+        px: L.parallax,
+        col: L.color,
+        isBright: L.maxR > 2
+      });
+    }
+  }
+
+  /* Shooting stars */
+  let shooters = [];
+  function shoot(){
+    if (Math.random() < .004) {
+      const angle = Math.random() * .6 + .3;
+      shooters.push({
+        x: Math.random() * W * .7 + W * .1,
+        y: Math.random() * H * .4,
+        vx: Math.cos(angle) * (3 + Math.random() * 3),
+        vy: Math.sin(angle) * (3 + Math.random() * 3),
+        life: 1,
+        len: 50 + Math.random() * 50
+      });
+    }
+    shooters = shooters.filter(s => {
+      s.x += s.vx; s.y += s.vy; s.life -= .018;
+      if (s.life <= 0) return false;
+      const g = X.createLinearGradient(s.x, s.y, s.x - s.vx * s.len / 4, s.y - s.vy * s.len / 4);
+      g.addColorStop(0, `rgba(240,212,168,${s.life * .7})`);
+      g.addColorStop(1, 'rgba(240,212,168,0)');
+      X.beginPath();
+      X.moveTo(s.x, s.y);
+      X.lineTo(s.x - s.vx * s.len / 4, s.y - s.vy * s.len / 4);
+      X.strokeStyle = g;
+      X.lineWidth = 1.3;
+      X.stroke();
+      return true;
+    });
+  }
+
+  /* Golden particles */
+  const particles = Array.from({length: 20}, () => ({
+    x: Math.random(), y: Math.random(),
+    s: Math.random() * 1.5 + .5,
+    sp: Math.random() * .0002 + .00008,
+    op: Math.random() * .2 + .08,
+    dr: (Math.random() - .5) * .0001,
+    ph: Math.random() * Math.PI * 2
+  }));
+
+  function draw(){
+    const t = performance.now() * .001;
+    X.clearRect(0, 0, W, H);
+
+    /* Stars */
+    for (const s of allStars){
+      const py = ((s.y * H + H * 3) - scrollY * s.px) % (H * 1.1);
+      const op = s.base + Math.sin(t * s.twinkle * 10 + s.phase) * .25;
+      const a = Math.max(.04, Math.min(.95, op));
+
+      if (s.isBright && s.r > 1.8) {
+        /* 4-point star shape for bright stars */
+        const cx = s.x * W, cy = py;
+        X.save();
+        X.globalAlpha = a * .3;
+        X.beginPath();
+        X.moveTo(cx, cy - s.r * 3);
+        X.lineTo(cx + s.r * .3, cy);
+        X.lineTo(cx, cy + s.r * 3);
+        X.lineTo(cx - s.r * .3, cy);
+        X.closePath();
+        X.fillStyle = `rgb(${s.col.join(',')})`;
+        X.fill();
+        X.beginPath();
+        X.moveTo(cx - s.r * 3, cy);
+        X.lineTo(cx, cy + s.r * .3);
+        X.lineTo(cx + s.r * 3, cy);
+        X.lineTo(cx, cy - s.r * .3);
+        X.closePath();
+        X.fill();
+        X.restore();
+      }
+
+      X.beginPath();
+      X.arc(s.x * W, py, s.r, 0, Math.PI * 2);
+      X.fillStyle = `rgba(${s.col.join(',')},${a})`;
+      X.fill();
+    }
+
+    /* Particles */
+    for (const p of particles){
+      p.y -= p.sp;
+      p.x += p.dr + Math.sin(t * .4 + p.ph) * .00003;
+      if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
+      const a = p.op * (.6 + Math.sin(t * .8 + p.x * 8) * .4);
+      X.beginPath();
+      X.arc(p.x * W, p.y * H, p.s, 0, Math.PI * 2);
+      X.fillStyle = `rgba(232,201,160,${Math.max(0, a)})`;
+      X.fill();
+    }
+
+    shoot();
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  /* ── Scroll progress bar ── */
+  const prog = document.getElementById('progress');
+  function updateProgress(){
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? scrollY / max : 0;
+    prog.style.transform = `scaleX(${pct})`;
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
+  /* ── Reveal on scroll ── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: .1 });
+  document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+  /* ── Active nav dot ── */
+  const sections = document.querySelectorAll('section[id]');
+  const dots = document.querySelectorAll('.side-nav a');
+  const secObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        dots.forEach(d => d.classList.remove('active'));
+        const dot = document.querySelector(`.side-nav a[href="#${e.target.id}"]`);
+        if (dot) dot.classList.add('active');
+      }
+    });
+  }, { threshold: .4 });
+  sections.forEach(s => secObs.observe(s));
+
+  /* ── Star photo generator (natural telescope look) ── */
+  (function renderStar(){
+    const cv = document.getElementById('star-cv');
+    if (!cv) return;
+    const img = document.getElementById('star-img');
+    cv.width = 960; cv.height = 580;
+    const c = cv.getContext('2d');
+    const W = 960, H = 580, cx = W/2, cy = H/2;
+
+    // Seeded random for consistent results
+    let seed = 42;
+    function rng(){ seed=(seed*16807+0)%2147483647; return(seed&0x7fffffff)/0x7fffffff; }
+
+    // Deep space gradient — slight warm shift
+    const bg = c.createRadialGradient(cx, cy - 30, 0, cx, cy, 540);
+    bg.addColorStop(0, '#0b0b1a');
+    bg.addColorStop(0.5, '#060610');
+    bg.addColorStop(1, '#020205');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Multiple nebula tints for natural depth
+    const nebulae = [
+      { x: cx-160, y: cy+70, r: 320, col: [45,35,85,0.045] },
+      { x: cx+200, y: cy-80, r: 250, col: [30,50,100,0.035] },
+      { x: cx-50, y: cy-120, r: 200, col: [65,45,80,0.025] },
+      { x: cx+120, y: cy+100, r: 180, col: [40,60,110,0.02] }
+    ];
+    for (const n of nebulae) {
+      const nb = c.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+      nb.addColorStop(0, 'rgba('+n.col.join(',')+')');
+      nb.addColorStop(0.6, 'rgba('+n.col[0]+','+n.col[1]+','+n.col[2]+','+(n.col[3]*0.3)+')');
+      nb.addColorStop(1, 'transparent');
+      c.fillStyle = nb;
+      c.fillRect(0, 0, W, H);
+    }
+
+    // Background stars — varied colors, natural distribution
+    const starColors = [
+      [195,195,215],[220,210,195],[195,215,240],[240,225,200],[210,220,240],
+      [255,200,180],[180,200,255],[230,230,250]
+    ];
+    for (let i = 0; i < 650; i++){
+      const x = rng() * W, y = rng() * H;
+      const r = rng() < 0.85 ? rng()*0.6+0.1 : rng()*1.1+0.3;
+      const col = starColors[Math.floor(rng() * starColors.length)];
+      const a = rng() * 0.4 + 0.06;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fillStyle = 'rgba('+col.join(',')+','+a+')';
+      c.fill();
+    }
+
+    // Brighter field stars with cross spikes
+    for (let i = 0; i < 15; i++){
+      const x = rng()*W, y = rng()*H;
+      if (Math.hypot(x-cx,y-cy) < 120) continue;
+      const r = rng()*1.4+0.6;
+      const a = rng()*0.3+0.2;
+      const warm = rng() > 0.5;
+      const col = warm ? '235,220,200' : '200,215,240';
+      c.beginPath();
+      c.arc(x,y,r,0,Math.PI*2);
+      c.fillStyle = 'rgba('+col+','+a+')';
+      c.fill();
+      c.strokeStyle = 'rgba('+col+','+(a*0.25)+')';
+      c.lineWidth = 0.35;
+      const sLen = r * (3 + rng()*3);
+      c.beginPath(); c.moveTo(x,y-sLen); c.lineTo(x,y+sLen); c.stroke();
+      c.beginPath(); c.moveTo(x-sLen,y); c.lineTo(x+sLen,y); c.stroke();
+    }
+
+    // ── Miaplacidus (natural, slightly off-center for realism) ──
+    const sx = cx + 3, sy = cy - 2;
+
+    // Wide atmospheric halo
+    const h0 = c.createRadialGradient(sx,sy,0,sx,sy,300);
+    h0.addColorStop(0,'rgba(140,170,255,0.05)');
+    h0.addColorStop(0.15,'rgba(130,160,255,0.025)');
+    h0.addColorStop(0.4,'rgba(120,150,255,0.008)');
+    h0.addColorStop(1,'transparent');
+    c.fillStyle = h0;
+    c.fillRect(0,0,W,H);
+
+    // Mid glow — slight elliptical (atmospheric seeing)
+    c.save();
+    c.translate(sx,sy);
+    c.scale(1,0.94);
+    const h1 = c.createRadialGradient(0,0,0,0,0,110);
+    h1.addColorStop(0,'rgba(180,200,255,0.18)');
+    h1.addColorStop(0.3,'rgba(160,185,255,0.06)');
+    h1.addColorStop(0.6,'rgba(140,170,255,0.015)');
+    h1.addColorStop(1,'transparent');
+    c.fillStyle = h1;
+    c.beginPath();
+    c.arc(0,0,110,0,Math.PI*2);
+    c.fill();
+    c.restore();
+
+    // Diffraction spikes — 4 primary (realistic for reflector telescope)
+    // asymmetric lengths and slight wobble
+    const spikeData = [
+      { angle: -0.02, len: 260, w: 2.2 },
+      { angle: Math.PI/2 + 0.01, len: 245, w: 2.0 },
+      { angle: Math.PI - 0.015, len: 255, w: 2.1 },
+      { angle: 3*Math.PI/2 + 0.025, len: 240, w: 1.9 }
+    ];
+    c.save();
+    c.translate(sx,sy);
+    for (const spike of spikeData) {
+      c.save();
+      c.rotate(spike.angle);
+      const sp = c.createLinearGradient(0,0,0,-spike.len);
+      sp.addColorStop(0,'rgba(210,225,255,0.45)');
+      sp.addColorStop(0.02,'rgba(200,218,255,0.22)');
+      sp.addColorStop(0.08,'rgba(185,205,255,0.06)');
+      sp.addColorStop(0.2,'rgba(170,195,255,0.015)');
+      sp.addColorStop(0.5,'rgba(160,185,255,0.004)');
+      sp.addColorStop(1,'transparent');
+      c.beginPath();
+      c.moveTo(-spike.w, 0);
+      c.lineTo(-0.12, -spike.len);
+      c.lineTo(0.12, -spike.len);
+      c.lineTo(spike.w, 0);
+      c.closePath();
+      c.fillStyle = sp;
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+
+    // Secondary spikes (45° rotated, shorter, dimmer)
+    c.save();
+    c.translate(sx,sy);
+    c.globalAlpha = 0.18;
+    for (let i = 0; i < 4; i++){
+      c.save();
+      c.rotate(i*Math.PI/2 + Math.PI/4 + (rng()-0.5)*0.05);
+      const len2 = 60 + rng()*25;
+      const sp2 = c.createLinearGradient(0,0,0,-len2);
+      sp2.addColorStop(0,'rgba(200,215,255,0.3)');
+      sp2.addColorStop(0.3,'rgba(190,210,255,0.05)');
+      sp2.addColorStop(1,'transparent');
+      c.beginPath();
+      c.moveTo(-0.6,0); c.lineTo(-0.08,-len2); c.lineTo(0.08,-len2); c.lineTo(0.6,0);
+      c.closePath();
+      c.fillStyle = sp2;
+      c.fill();
+      c.restore();
+    }
+    c.globalAlpha = 1;
+    c.restore();
+
+    // Inner glow
+    const ig = c.createRadialGradient(sx,sy,0,sx,sy,28);
+    ig.addColorStop(0,'rgba(255,255,255,1)');
+    ig.addColorStop(0.1,'rgba(240,246,255,0.96)');
+    ig.addColorStop(0.3,'rgba(200,220,255,0.4)');
+    ig.addColorStop(0.6,'rgba(170,195,255,0.1)');
+    ig.addColorStop(1,'transparent');
+    c.fillStyle = ig;
+    c.beginPath();
+    c.arc(sx,sy,28,0,Math.PI*2);
+    c.fill();
+
+    // Hot core
+    const co = c.createRadialGradient(sx,sy,0,sx,sy,6);
+    co.addColorStop(0,'#ffffff');
+    co.addColorStop(0.3,'rgba(245,248,255,0.95)');
+    co.addColorStop(0.7,'rgba(220,235,255,0.5)');
+    co.addColorStop(1,'rgba(200,220,255,0.15)');
+    c.fillStyle = co;
+    c.beginPath();
+    c.arc(sx,sy,6,0,Math.PI*2);
+    c.fill();
+
+    // Airy rings (faint, 2 rings for realism)
+    c.strokeStyle = 'rgba(185,210,255,0.035)';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.arc(sx,sy,38,0,Math.PI*2); c.stroke();
+    c.strokeStyle = 'rgba(185,210,255,0.015)';
+    c.lineWidth = 0.5;
+    c.beginPath(); c.arc(sx,sy,62,0,Math.PI*2); c.stroke();
+
+    // Chromatic aberration — very subtle red/blue offset
+    c.globalCompositeOperation = 'screen';
+    const ca1 = c.createRadialGradient(sx+1.5,sy+0.5,0,sx+1.5,sy+0.5,35);
+    ca1.addColorStop(0,'rgba(255,120,100,0.025)');
+    ca1.addColorStop(0.5,'rgba(255,100,80,0.008)');
+    ca1.addColorStop(1,'transparent');
+    c.fillStyle = ca1;
+    c.beginPath(); c.arc(sx+1.5,sy+0.5,35,0,Math.PI*2); c.fill();
+    const ca2 = c.createRadialGradient(sx-1.5,sy-0.5,0,sx-1.5,sy-0.5,35);
+    ca2.addColorStop(0,'rgba(80,100,255,0.025)');
+    ca2.addColorStop(0.5,'rgba(60,80,255,0.008)');
+    ca2.addColorStop(1,'transparent');
+    c.fillStyle = ca2;
+    c.beginPath(); c.arc(sx-1.5,sy-0.5,35,0,Math.PI*2); c.fill();
+    c.globalCompositeOperation = 'source-over';
+
+    // Sensor noise / film grain
+    const idata = c.getImageData(0,0,W,H);
+    const px = idata.data;
+    for (let i = 0; i < px.length; i += 4){
+      const n = (Math.random()-0.5)*6;
+      px[i]   = Math.max(0,Math.min(255,px[i]+n));
+      px[i+1] = Math.max(0,Math.min(255,px[i+1]+n));
+      px[i+2] = Math.max(0,Math.min(255,px[i+2]+n));
+    }
+    c.putImageData(idata,0,0);
+
+    // Subtle vignette (telescope optics)
+    const vig = c.createRadialGradient(cx,cy,W*0.28,cx,cy,W*0.55);
+    vig.addColorStop(0,'transparent');
+    vig.addColorStop(0.7,'rgba(0,0,0,0.15)');
+    vig.addColorStop(1,'rgba(0,0,0,0.5)');
+    c.fillStyle = vig;
+    c.fillRect(0,0,W,H);
+
+    img.src = cv.toDataURL('image/jpeg', 0.92);
+  })();
+
+  /* ── Loader ── */
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('gone'), 500);
+  });
+})();
+</script>
+</body>
+</html>
